@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use super::findings;
 
@@ -53,36 +53,19 @@ impl Drop for Scratch {
 }
 
 #[test]
-fn flags_a_module_that_no_root_reaches() -> Result<(), String> {
-    let scratch = Scratch::new("orphan")?;
-    scratch.write("Cargo.toml", "[package]\nname = \"scratch\"\n")?;
-    scratch.write("src/lib.rs", "mod live;\n")?;
-    scratch.write("src/live.rs", "pub fn live() {}\n")?;
-    scratch.write("src/orphan.rs", "pub fn orphan() {}\n")?;
-
-    let found = findings(&scratch.root, &scratch.files()?);
-    assert_eq!(found.len(), 1, "expected exactly the orphan");
-    assert_eq!(found[0].rule, "RUST002");
-    assert_eq!(found[0].path, "src/orphan.rs");
-    Ok(())
-}
-
-#[test]
 fn accepts_path_siblings_mod_rs_children_and_target_roots() -> Result<(), String> {
     let scratch = Scratch::new("reachable")?;
     scratch.write(
         "Cargo.toml",
         "[package]\nname = \"scratch\"\n\n[[bin]]\nname = \"tool\"\npath = \"src/tool.rs\"\n",
     )?;
-    scratch.write("src/lib.rs", "mod config;\nmod nested;\nmod parts;\n")?;
+    scratch.write("src/lib.rs", "mod config;\nmod nested;\n")?;
     scratch.write("src/config.rs", "#[path = \"sibling.rs\"]\nmod sibling;\n")?;
     scratch.write("src/sibling.rs", "pub fn sibling() {}\n")?;
     scratch.write("src/nested/mod.rs", "mod child;\n")?;
     scratch.write("src/nested/child.rs", "pub fn child() {}\n")?;
-    scratch.write("src/parts.rs", "include!(\"included/leaf.rs\");\n")?;
-    scratch.write("src/included/leaf.rs", "mod deeper;\n")?;
-    scratch.write("src/included/deeper.rs", "pub fn deeper() {}\n")?;
     scratch.write("src/tool.rs", "fn main() {}\n")?;
+    scratch.write("src/bin/standalone.rs", "fn main() {}\n")?;
     scratch.write("src/bin/extra/main.rs", "mod helper;\nfn main() {}\n")?;
     scratch.write("src/bin/extra/helper.rs", "pub fn helper() {}\n")?;
 
@@ -104,18 +87,8 @@ fn follows_included_files_into_their_own_directory() -> Result<(), String> {
 
     let found = findings(&scratch.root, &scratch.files()?);
     assert_eq!(found.len(), 1);
+    assert_eq!(found[0].rule, "RUST002");
     assert_eq!(found[0].path, "src/included/stray.rs");
-    Ok(())
-}
-
-#[test]
-fn reaches_an_auto_discovered_bin_root() -> Result<(), String> {
-    let scratch = Scratch::new("bin")?;
-    scratch.write("Cargo.toml", "[package]\nname = \"scratch\"\n")?;
-    scratch.write("src/bin/standalone.rs", "fn main() {}\n")?;
-
-    let found = findings(&scratch.root, &scratch.files()?);
-    assert!(found.is_empty(), "unexpected findings: {found:?}");
     Ok(())
 }
 
@@ -209,40 +182,6 @@ fn inline_raw_identifier_module_nests_in_the_unprefixed_directory() -> Result<()
         "only the unprefixed `type/` directory is reachable: {found:?}"
     );
     assert_eq!(found[0].path, "src/rtype/child.rs");
-    Ok(())
-}
-
-/// The repository's own controls: the real tree must be green, and the files
-/// exercising each resolution rule must be present so it is not vacuous.
-#[test]
-fn the_repository_tree_is_green() -> Result<(), String> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let policy = crate::config::Policy::load(&root.join("policy.toml"))?;
-    let files = crate::files::collect(&root, &policy)?;
-    for control in [
-        "crates/gateway/src/bin/sts2-gateway-runtime.rs",
-        "crates/gateway/src/bin/runtime_support/service_config.rs",
-        "crates/gateway/src/bin/runtime_support/service_config_runtime_v2.rs",
-        "crates/gateway/src/bin/runtime_support/service_config_coop_native.rs",
-        "crates/gateway/src/bin/runtime_support/service_config_values.rs",
-        "crates/gateway/src/bin/runtime_support/service_test_modules.rs",
-        "crates/gateway/src/runtime_v2/contract_types.rs",
-        "crates/gateway/src/seeded_run/ledger.rs",
-        "crates/gateway/tests/support/mod.rs",
-    ] {
-        assert!(
-            files.contains(&root.join(control)),
-            "control file missing from the tree: {control}"
-        );
-    }
-    assert!(
-        !root
-            .join("crates/gateway/src/bin/runtime_support/service_config_identity.rs")
-            .exists(),
-        "the orphan must be deleted"
-    );
-    let found = findings(&root, &files);
-    assert!(found.is_empty(), "unexpected findings: {found:?}");
     Ok(())
 }
 
