@@ -1,0 +1,70 @@
+{
+ "outputs": {
+  "banner.png": {
+   "bytes": 52045,
+   "chips": [
+    {
+     "box": [
+      520,
+      257.9,
+      72.2,
+      38
+     ],
+     "kind": "key",
+     "source": "cli",
+     "text": "Rust"
+    },
+    {
+     "box": [
+      604.2,
+      257.9,
+      147.3,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "CI workflows"
+    },
+    {
+     "box": [
+      763.5,
+      257.9,
+      143.9,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Build scripts"
+    }
+   ],
+   "fingerprint": "eb872de327827182510dbd50225f6e56588f4ea79f5abba413c3fc3cc519b889",
+   "icon_source": "cli",
+   "px": [
+    1280,
+    360
+   ],
+   "repository_id": 1354378018,
+   "scale": 1,
+   "sha256": "1a202934539d253fa4e3efb2f2cb6a8c43e69a7782dbd19900631a4173df7b4b",
+   "staged_description": {
+    "live_description_sha256": "bdab50b45b7f76e5131d98e18fca5359ecea919841c8677d1277065737d22a4d",
+    "sha256": "d180ec619c5b31bfe08a6c4ea4f77131ba18bc38679d4498a1b970e3915e7745",
+    "text": "Manage STS2 Gateway using its configuration files and documentation."
+   }
+  },
+  "card.svg": {
+   "bytes": 21111,
+   "fingerprint": "eb872de327827182510dbd50225f6e56588f4ea79f5abba413c3fc3cc519b889",
+   "repository_id": 1354378018,
+   "sha256": "b0c79bb1e0c882fc48cd1ec1c29efd8fb12eb2d3ba02cc9ac130eb24150a020f",
+   "staged_description": {
+    "live_description_sha256": "bdab50b45b7f76e5131d98e18fca5359ecea919841c8677d1277065737d22a4d",
+    "sha256": "d180ec619c5b31bfe08a6c4ea4f77131ba18bc38679d4498a1b970e3915e7745",
+    "text": "Manage STS2 Gateway using its configuration files and documentation."
+   }
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
