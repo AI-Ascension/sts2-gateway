@@ -15,7 +15,7 @@ fs2 = "=0.4.3"
 rusqlite = { version = "=0.43.0", default-features = false, features = ["backup", "bundled"] }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.154", features = ["raw_value"] }
-sha2 = "=0.11.1"
+sha2 = "=0.11.3"
 toml = "=1.2.1"
 uuid = { version = "=1.29.2", features = ["v4"] }
 
